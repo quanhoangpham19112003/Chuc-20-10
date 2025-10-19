@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quà Tặng Tình Yêu - Gửi Tặng Như Hoa ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a0031, #a30050, #d6006e);
+            font-family: 'Dancing Script', cursive;
+            overflow: hidden;
+            position: relative;
+            color: white;
+        }
+        .sparkle-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .gift-container {
+            text-align: center;
+            padding: 20px;
+            max-width: 90%;
+            z-index: 10;
+        }
+        #photo-display {
+            width: 380px;
+            height: 380px; 
+            overflow: hidden;
+            border: 15px solid #fff0f5;
+            box-shadow: 0 0 40px rgba(255, 105, 180, 1), 0 0 20px rgba(255, 255, 255, 0.8);
+            border-radius: 15px; /* Khung hình vuông bo góc */
+            margin-bottom: 20px;
+            position: relative;
+            transform: scale(1);
+            transition: transform 0.5s;
+            animation: breathe 3s infinite alternate;
+        }
+        @keyframes breathe {
+            0% { transform: scale(1); box-shadow: 0 0 40px rgba(255, 105, 180, 1); }
+            100% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255, 105, 180, 1.5); }
+        }
+        #photo-display img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        #photo-display img.active {
+            opacity: 1;
+        }
+        .name {
+            font-size: 3em;
+            color: #ffc0cb;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff00ff, 0 0 30px #ff00ff, 0 0 40px #ff00ff;
+            margin-bottom: 5px;
+            animation: neon-pulse 1.5s infinite alternate;
+        }
+        .message-container {
+            height: 80px; /* Điều chỉnh chiều cao cho chữ dài */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            max-width: 100%;
+        }
+        .message {
+            position: absolute;
+            font-size: 1.8em; /* Cỡ chữ vừa phải */
+            font-weight: 700;
+            color: #ffedf5;
+            text-shadow: 0 0 8px #d81b60, 0 0 15px #d81b60;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            text-align: center;
+            padding: 0 5px; 
+            box-sizing: border-box; 
+        }
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .message.exit {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        @keyframes neon-pulse {
+            0% { text-shadow: 0 0 10px #fff, 0 0 20px #ff00ff; }
+            100% { text-shadow: 0 0 15px #fff, 0 0 30px #ff00ff, 0 0 45px #ff00ff; }
+        }
+        .sparkle {
+            position: absolute;
+            border-radius: 50%;
+            background-color: white;
+            opacity: 0;
+            animation: sparkle-move linear infinite;
+            box-shadow: 0 0 5px #ffc0cb;
+        }
+        @keyframes sparkle-move {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sparkle-overlay"></div>
+
+    <div class="gift-container">
+        <div class="name">Tặng Em! ❤️</div>
+        
+        <div id="photo-display">
+        </div>
+        
+        <div class="message-container">
+            <div class="message" id="greeting-message"></div>
+        </div>
+    </div>
+
+    <script>
+        const gifts = [
+            { photo: 'anh1.jpg', message: 'Chúc 20/10 em.' },
+            { photo: 'anh2.jpg', message: 'Chúc em luôn vui vẻ và hạnh phúc với mọi quyết định em chọn.' },
+            { photo: 'anh3.jpg', message: 'Và anh nè.' },
+            { photo: 'anh4.jpg', message: 'Anh sẽ luôn luôn đồng hành cùng em <3.' }
+        ];
+
+        let currentGiftIndex = 0;
+        const displayContainer = document.getElementById('photo-display');
+        const messageElement = document.getElementById('greeting-message');
+        const transitionTime = 4000;
+
+        gifts.forEach((gift, index) => {
+            const img = document.createElement('img');
+            img.src = gift.photo;
+            img.alt = `Photo ${index + 1}`;
+            img.id = `img-${index}`;
+            displayContainer.appendChild(img);
+        });
+
+        const imageElements = displayContainer.querySelectorAll('img');
+
+        function updateMessage(newMessage) {
+            messageElement.classList.remove('show');
+            messageElement.classList.add('exit');
+
+            setTimeout(() => {
+                messageElement.textContent = newMessage;
+                messageElement.classList.remove('exit');
+                messageElement.classList.add('show');
+            }, 500);
+        }
+
+        function changeGift() {
+            imageElements[currentGiftIndex].classList.remove('active');
+
+            currentGiftIndex = (currentGiftIndex + 1) % gifts.length;
+            const nextGift = gifts[currentGiftIndex];
+
+            imageElements[currentGiftIndex].classList.add('active');
+            
+            updateMessage(nextGift.message);
+        }
+
+        if (imageElements.length > 0) {
+            imageElements[0].classList.add('active');
+            messageElement.textContent = gifts[0].message;
+            messageElement.classList.add('show');
+            
+            setInterval(changeGift, transitionTime);
+        }
+
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            document.querySelector('.sparkle-overlay').appendChild(sparkle);
+
+            const size = Math.random() * 3 + 1;
+            sparkle.style.width = `${size}px`;
+            sparkle.style.height = `${size}px`;
+            sparkle.style.left = `${Math.random() * 100}vw`;
+            sparkle.style.animationDuration = `${Math.random() * 10 + 5}s`;
+            sparkle.style.animationDelay = `-${Math.random() * 10}s`;
+            
+            setTimeout(() => sparkle.remove(), 15000); 
+        }
+        
+        for (let i = 0; i < 50; i++) {
+            createSparkle();
+        }
+        setInterval(createSparkle, 500);
+    </script>
+</body>
+</html>
